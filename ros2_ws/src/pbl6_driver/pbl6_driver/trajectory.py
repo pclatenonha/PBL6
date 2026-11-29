@@ -8,7 +8,7 @@ Each SEG is a quintic from the previous end point (q0, v0) to (q1, v1), zero
 acceleration at both ends. The first segment starts from where the joint is
 holding, with v0 = 0. Queue depth is 32 segments.
 
-ROS side: positions in radians, URDF zero convention (AR4 MK1 geometric zero).
+ROS side: positions in radians, URDF zero convention (ongdexter/ar3_core zero, see ar3_description).
 The mapping per joint is  urdf_deg = sign * fw_deg + offset_deg  (from
 ar3_description/config/ar3.yaml), so  fw_deg = (urdf_deg - offset_deg) * sign.
 
@@ -60,7 +60,7 @@ class JointSpec:
 DEFAULT_SPECS: Dict[str, JointSpec] = {
     "joint_1": JointSpec(qmin=-165, qmax=165, vmax=40, amax=80),
     "joint_2": JointSpec(qmin=-100, qmax=100, vmax=30, amax=60),
-    "joint_3": JointSpec(offset_deg=-90.0, qmin=-5, qmax=140, vmax=25, amax=50),
+    "joint_3": JointSpec(qmin=-5, qmax=140, vmax=25, amax=50),
     "joint_5": JointSpec(qmin=-100, qmax=100, vmax=40, amax=80),
     "joint_6": JointSpec(qmin=-150, qmax=150, vmax=60, amax=120),
 }

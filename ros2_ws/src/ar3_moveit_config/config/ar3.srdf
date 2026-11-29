@@ -6,7 +6,7 @@
     <chain base_link="base_link" tip_link="ee_link"/>
   </group>
 
-  <!-- All zero = AR4 MK1 geometric zero (URDF frame, not firmware angles). -->
+  <!-- All zero = arm and forearm straight up (ar3_core zero, URDF frame). -->
   <group_state name="zero" group="arm">
     <joint name="joint_1" value="0"/>
     <joint name="joint_2" value="0"/>
@@ -14,11 +14,11 @@
     <joint name="joint_5" value="0"/>
     <joint name="joint_6" value="0"/>
   </group_state>
-  <!-- GUESS: copied from AR4 "upright"; check it is inside AR3 limits. -->
+  <!-- GUESS: AR4 "upright" pose converted to the ar3_core J3 zero (+90 deg). -->
   <group_state name="upright" group="arm">
     <joint name="joint_1" value="0"/>
     <joint name="joint_2" value="-0.087"/>
-    <joint name="joint_3" value="-1.4"/>
+    <joint name="joint_3" value="0.17"/>
     <joint name="joint_5" value="0"/>
     <joint name="joint_6" value="0"/>
   </group_state>

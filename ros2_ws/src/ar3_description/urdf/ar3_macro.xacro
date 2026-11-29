@@ -2,15 +2,18 @@
 <!--
   AR3 5 khớp (J4 hỏng, khóa ở 0).
 
-  Dựa trên annin_ar4_description/urdf/ar_macro.xacro (ycheng517/ar4_ros_driver, MIT).
-  Động học và mesh lấy từ AR4 MK1, cùng kích thước với AR3:
-    d1 = 169,77 mm, a1 = 64,2 mm, a2 = 305 mm, d4 = 222,63 mm, d6 = 36,25 mm.
+  Cấu trúc dựa trên annin_ar4_description/urdf/ar_macro.xacro (ycheng517/ar4_ros_driver, MIT).
+  Mesh và vị trí các khớp lấy từ ongdexter/ar3_core (ar3_description/urdf/ar3.urdf.xacro,
+  MIT, xem LICENSE.ar3_core): hình dạng chi tiết AR3 thật.
+  Quy ước góc theo ar3_core: tất cả = 0 là tay dựng đứng, cẳng tay cũng dựng đứng;
+  J3 tăng thì cẳng tay gập về phía trước (J3 = 90° là cẳng tay nằm ngang).
   Thay đổi so với AR4:
     - joint_4 là fixed (link_4 vẫn giữ để hiển thị cổ tay).
     - Giới hạn khớp, vận tốc, mô-men lấy từ config/ar3.yaml (mục 3.5 và 4 của
       PBL6_CORE_CONTEXT_ROS2.md), đổi từ góc firmware sang góc URDF.
     - Không có gripper.
-  Khối lượng/quán tính là của AR4 MK1 [cần kiểm chứng với AR3 thật].
+  Khối lượng/quán tính giống hệt AR4 MK1 (ar3_core và rpetrasch cũng dùng bộ số này)
+  [cần kiểm chứng: thấp hơn mô hình trọng lực trong firmware J2 nhiều].
 -->
 <robot xmlns:xacro="http://wiki.ros.org/xacro">
 
@@ -77,7 +80,7 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_1" type="revolute">
-      <origin rpy="${pi} 0 0" xyz="0 0 0"/>
+      <origin rpy="${pi} 0 0" xyz="0 0 0.003445"/>
       <parent link="${tf_prefix}base_link"/>
       <child link="${tf_prefix}link_1"/>
       <axis xyz="0 0 1"/>
@@ -93,7 +96,7 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_2" type="revolute">
-      <origin rpy="1.5708 0 -1.5708" xyz="0 0.0642 -0.16977"/>
+      <origin rpy="1.5708 0.5236 -1.5708" xyz="0 0.064146 -0.16608"/>
       <parent link="${tf_prefix}link_1"/>
       <child link="${tf_prefix}link_2"/>
       <axis xyz="0 0 -1"/>
@@ -109,15 +112,15 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_3" type="revolute">
-      <origin rpy="0 0 3.1416" xyz="0 -0.305 0.007"/>
+      <origin rpy="0 0 -1.04720367321" xyz="0.1525 -0.26414 0"/>
       <parent link="${tf_prefix}link_2"/>
       <child link="${tf_prefix}link_3"/>
       <axis xyz="0 0 -1"/>
       <xacro:ar3_fw_limit p="${p}" j="j3" effort="1000"/>
     </joint>
 
-    <!-- J4: HỎNG, khóa cứng tại 0°. Giữ nguyên origin của AR4 nên tư thế cổ tay
-         giống AR4 khi joint_4 = 0. -->
+    <!-- J4: HỎNG, khóa cứng tại 0°. Origin lấy từ ar3_core, tức tư thế cổ tay
+         khi joint_4 = 0 trong ar3_core. -->
     <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_4" mesh_dir="${m}">
       <inertial>
         <origin rpy="0 0 0" xyz="-0.0016798 -0.00057319 -0.074404"/>
@@ -126,7 +129,7 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_4" type="fixed">
-      <origin rpy="1.5708 0 -1.5708" xyz="0 0 0.0"/>
+      <origin rpy="1.5708 -1.2554 -1.5708" xyz="0 0 0.00675"/>
       <parent link="${tf_prefix}link_3"/>
       <child link="${tf_prefix}link_4"/>
     </joint>
@@ -140,7 +143,7 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_5" type="revolute">
-      <origin rpy="${pi} 0 -1.5708" xyz="0 0 -0.22263"/>
+      <origin rpy="${pi} 0 -2.8262" xyz="0 0 -0.22225"/>
       <parent link="${tf_prefix}link_4"/>
       <child link="${tf_prefix}link_5"/>
       <axis xyz="1 0 0"/>
@@ -156,7 +159,7 @@
       </inertial>
     </xacro:ar3_link>
     <joint name="${tf_prefix}joint_6" type="revolute">
-      <origin rpy="0 0 3.1416" xyz="0 0 ${p['l6_length']}"/>
+      <origin rpy="0 0 3.1416" xyz="-0.000294 0 0.02117"/>
       <parent link="${tf_prefix}link_5"/>
       <child link="${tf_prefix}link_6"/>
       <axis xyz="0 0 1"/>
