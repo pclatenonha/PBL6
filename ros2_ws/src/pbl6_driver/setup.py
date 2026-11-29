@@ -26,6 +26,8 @@ setup(
             'sim_robot = pbl6_driver.sim_robot:main',
             'control_node = pbl6_driver.control_node:main',
             'fake_arm_node = pbl6_driver.fake_arm_node:main',
+            'j2_gravity = pbl6_driver.identify_gravity:main',
+            'j2_gravity_collect = pbl6_driver.identify_gravity:collect_main',
         ],
     },
 )

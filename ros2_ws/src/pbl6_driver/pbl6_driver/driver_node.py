@@ -71,6 +71,9 @@ class Pbl6Driver(Node):
         # The GUI does this at 10 Hz. Off by default: this node is read-only.
         p('forward_oq', False)
         p('forward_oq_rate', 10.0)
+        # YAML written by 'j2_gravity fit --out': its 'jset' lines (JSET A2/P2/A3/P3)
+        # are sent to the STM32 every time the port (re)connects. '' = off.
+        p('j2_gravity_file', '')
         gp = lambda n: self.get_parameter(n).value  # noqa: E731
 
         path = gp('joint_map_file') or _default_joint_map_file()
@@ -115,9 +118,44 @@ class Pbl6Driver(Node):
         if gp('forward_oq') and self.stm32 is not None and self.mega is not None:
             self.create_timer(1.0 / gp('forward_oq_rate'), self._forward_oq)
             self.get_logger().info('forward_oq enabled: sending OQ to STM32')
+        self._jset_lines = self._load_jset(gp('j2_gravity_file'))
+        self._jset_sent = False
+        if self._jset_lines and self.stm32 is not None:
+            self.create_timer(0.5, self._send_jset)
         for link in (self.stm32, self.mega):
             if link is not None:
                 link.start()
+
+    def _load_jset(self, path: str):
+        if not path:
+            return []
+        import yaml
+        try:
+            with open(path, 'r', encoding='utf-8') as f:
+                lines = [str(x) for x in (yaml.safe_load(f) or {}).get('jset', [])]
+        except OSError as e:
+            self.get_logger().error(f'j2_gravity_file: {e}')
+            return []
+        bad = [x for x in lines if not x.upper().startswith('JSET ')]
+        if bad:
+            self.get_logger().error(f'j2_gravity_file: only JSET lines allowed, got {bad}')
+            return []
+        self.get_logger().info(f'J2 gravity parameters from {path}: {lines}')
+        return lines
+
+    def _send_jset(self) -> None:
+        if not self.stm32.connected:
+            self._jset_sent = False  # send again after a reconnect
+            return
+        if self._jset_sent:
+            return
+        try:
+            for line in self._jset_lines:
+                self.stm32.send_and_wait(line, 'OK', timeout=1.0)
+            self._jset_sent = True
+            self.get_logger().info('J2 gravity parameters sent to STM32')
+        except Exception as e:
+            self.get_logger().warn(f'JSET failed, retrying: {e}', throttle_duration_sec=5.0)
 
     # ------------------------------------------------------------ public API
     @property

@@ -16,3 +16,4 @@ pbl6_driver:
     frame_id: ""
     forward_oq: false           # true = send OQ (Mega angles) to STM32 at 10 Hz, like the GUI
     forward_oq_rate: 10.0
+    j2_gravity_file: ""         # YAML from "j2_gravity fit --out"; its JSET lines go to the STM32 on connect

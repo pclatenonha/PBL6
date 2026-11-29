@@ -61,3 +61,7 @@ cd ros2_ws/src/pbl6_driver && python3 -m pytest -q test
 `Pbl6Driver` (in `driver_node.py`) exposes `node.stm32` / `node.mega` (`SerialLink`:
 `send`, `send_and_wait(line, expect_prefix, timeout)`, `add_line_callback(prefix, cb)`),
 `node.latest_j` / `node.latest_m` (firmware frame, SI, with `.stamp`), and `node.joint_map`.
+
+## J2 gravity model (momentum observer)
+
+See [GRAVITY_J2.md](GRAVITY_J2.md) (Vietnamese): `j2_gravity urdf`, `j2_gravity_collect`, `j2_gravity fit`, driver parameter `j2_gravity_file`.
