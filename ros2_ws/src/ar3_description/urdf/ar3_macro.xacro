@@ -81,7 +81,7 @@
       <parent link="${tf_prefix}base_link"/>
       <child link="${tf_prefix}link_1"/>
       <axis xyz="0 0 1"/>
-      <xacro:ar3_fw_limit p="${p}" j="j1" effort="-1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j1" effort="1000"/>
     </joint>
 
     <!-- J2: STM32 FOC, khớp đo mô-men -->
@@ -113,7 +113,7 @@
       <parent link="${tf_prefix}link_2"/>
       <child link="${tf_prefix}link_3"/>
       <axis xyz="0 0 -1"/>
-      <xacro:ar3_fw_limit p="${p}" j="j3" effort="-1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j3" effort="1000"/>
     </joint>
 
     <!-- J4: HỎNG, khóa cứng tại 0°. Giữ nguyên origin của AR4 nên tư thế cổ tay
@@ -144,7 +144,7 @@
       <parent link="${tf_prefix}link_4"/>
       <child link="${tf_prefix}link_5"/>
       <axis xyz="1 0 0"/>
-      <xacro:ar3_fw_limit p="${p}" j="j5" effort="-1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j5" effort="1000"/>
     </joint>
 
     <!-- J6: Mega -->
@@ -160,7 +160,7 @@
       <parent link="${tf_prefix}link_5"/>
       <child link="${tf_prefix}link_6"/>
       <axis xyz="0 0 1"/>
-      <xacro:ar3_fw_limit p="${p}" j="j6" effort="-1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j6" effort="1000"/>
     </joint>
 
     <!-- Tâm mặt bích gắn dụng cụ trên link_6 (tip cho MoveIt). -->
