@@ -1,12 +1,12 @@
 # ar3_description
 
 URDF cho robot Annin AR3 của đề tài PBL6: **5 khớp** (J1, J2, J3, J5, J6), **J4 hỏng nên là joint `fixed` tại 0°**.
-Dựa trên `annin_ar4_description` của [ycheng517/ar4_ros_driver](https://github.com/ycheng517/ar4_ros_driver) (MIT, xem `LICENSE.ar4_ros_driver`), dùng mesh và kích thước AR4 MK1 (trùng động học AR3).
+Dựa trên `annin_ar4_description` nhánh `humble` của [ycheng517/ar4_ros_driver](https://github.com/ycheng517/ar4_ros_driver/tree/humble) (MIT, xem `LICENSE.ar4_ros_driver`), dùng mesh và kích thước AR4 MK1 (trùng động học AR3).
 
-## Chạy thử (Ubuntu 24.04 + ROS 2 Jazzy)
+## Chạy thử (Ubuntu 22.04 + ROS 2 Humble)
 
 ```bash
-sudo apt install ros-jazzy-xacro ros-jazzy-joint-state-publisher-gui ros-jazzy-robot-state-publisher ros-jazzy-rviz2
+sudo apt install ros-humble-xacro ros-humble-joint-state-publisher-gui ros-humble-robot-state-publisher ros-humble-rviz2
 cd ros2_ws
 colcon build --packages-select ar3_description
 source install/setup.bash
