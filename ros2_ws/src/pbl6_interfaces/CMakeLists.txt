@@ -8,6 +8,7 @@ find_package(std_msgs REQUIRED)
 rosidl_generate_interfaces(${PROJECT_NAME}
   "msg/J2Observer.msg"
   "msg/MegaStatus.msg"
+  "msg/Collision.msg"
   DEPENDENCIES std_msgs
 )
 

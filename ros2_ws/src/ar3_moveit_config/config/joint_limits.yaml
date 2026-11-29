@@ -1,5 +1,5 @@
 # Velocity / acceleration limits MoveIt uses for time parametrisation, in rad/s, rad/s^2.
-# = 80 % of the firmware limits (spec section 4 CFG table, J2 = GUESS 20 deg/s, 40 deg/s^2),
+# = 80 % of the firmware limits (ar3_description/config/ar3.yaml; J2 = GUESS 30 deg/s, 60 deg/s^2),
 # so the SEG planner in pbl6_driver rarely has to slow a trajectory down.
 # All firmware values are "[cần kiểm chứng]". Keep in sync with ar3_description/config/ar3.yaml.
 # Position limits come from the URDF.
@@ -14,11 +14,11 @@
           max_velocity: 0.5585
           has_acceleration_limits: true
           max_acceleration: 1.117
-        joint_2:   # GUESS fw 20 deg/s, 40 deg/s^2 (FOC joint, not in spec)
+        joint_2:   # GUESS fw 30 deg/s, 60 deg/s^2 (FOC joint, not in spec; ar3.yaml)
           has_velocity_limits: true
-          max_velocity: 0.2793
+          max_velocity: 0.4189
           has_acceleration_limits: true
-          max_acceleration: 0.5585
+          max_acceleration: 0.8378
         joint_3:   # fw 25 deg/s, 50 deg/s^2
           has_velocity_limits: true
           max_velocity: 0.3491

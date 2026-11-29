@@ -25,7 +25,7 @@ Action: `/arm_controller/follow_joint_trajectory` (`control_msgs/action/FollowJo
 7. Hủy / va chạm (CACT ≠ 0) / `EV,FAULT` / `EV,ABORT` / quá giờ → `STOP` + `ABORT` + `QCLR`.
 
 ## Giả định cần kiểm chứng (GUESS)
-- J2 vmax 20 °/s, amax 40 °/s² (spec không có). Các giới hạn Mega lấy từ bảng CFG mục 4.
+- Giới hạn khớp đọc từ `ar3_description/config/ar3.yaml` (J2 vmax 30 °/s, amax 60 °/s² là đoán).
 - `joint_limits.yaml` = 80 % giới hạn firmware; nên đồng bộ với `ar3_description/config/ar3.yaml`.
 - Hàng đợi Mega cũng 32 đoạn. Đoạn ngắn nhất 50 ms. Dung sai điểm đầu 2°, điểm cuối 0,02 rad.
 - Mega trả `OK SEG id`, `OK RUN`, `OK HOME`, `OK EN`; `EV,DONE,id` báo đoạn đã xong.

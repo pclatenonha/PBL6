@@ -33,7 +33,7 @@ from trajectory_msgs.msg import JointTrajectoryPoint
 from pbl6_interfaces.msg import Collision
 
 from .trajectory import (FW_JOINTS, JointSpec, DEFAULT_SPECS, Plan, TrajectoryError,
-                         plan_segments, quintic_eval)
+                         load_specs_from_yaml, plan_segments, quintic_eval)
 
 # STM32 joint states (spec 3.3) and Mega states (spec 4)
 J2_HOLD, J2_ARMED, J2_TRAJ = 1, 2, 3
@@ -69,17 +69,28 @@ class TrajectoryExecutor:
         self.seg_timeout = p("trajectory.seg_ack_timeout_s", 1.0).value
         self.home_timeout = p("home.timeout_s", 120.0).value                  # GUESS
         self.home_enable_first = p("home.enable_drivers_first", True).value  # GUESS
-        # Limits in the firmware frame (deg, deg/s, deg/s^2). Defaults = spec 3.5 / 4.
+        # Limits in the firmware frame (deg, deg/s, deg/s^2): ar3_description/config/ar3.yaml,
+        # then per-joint parameter overrides. node.joint_map does the URDF<->fw mapping.
+        limits_file = p("trajectory.limits_file", "").value or _default_limits_file()
+        base = dict(DEFAULT_SPECS)
+        if limits_file:
+            try:
+                base = load_specs_from_yaml(limits_file, with_mapping=False)
+                self.log.info(f"joint limits from {limits_file}")
+            except OSError as e:
+                self.log.warn(f"cannot read {limits_file} ({e}), using built-in limits")
         self.specs = {}
         for j in FW_JOINTS:
-            d = DEFAULT_SPECS[j]
+            d = base[j]
             self.specs[j] = JointSpec(
-                sign=1.0, offset_deg=0.0,  # node.joint_map does the URDF<->fw mapping
+                sign=1.0, offset_deg=0.0,
                 qmin=p(f"limits.{j}.qmin_deg", float(d.qmin)).value,
                 qmax=p(f"limits.{j}.qmax_deg", float(d.qmax)).value,
                 vmax=p(f"limits.{j}.vmax_deg_s", float(d.vmax)).value,
                 amax=p(f"limits.{j}.amax_deg_s2", float(d.amax)).value,
             )
+            self.log.info(f"{j}: fw [{self.specs[j].qmin:.0f}, {self.specs[j].qmax:.0f}] deg, "
+                          f"vmax {self.specs[j].vmax:.0f}, amax {self.specs[j].amax:.0f}")
 
         self._busy = threading.Lock()      # one goal or home at a time
         self._ev_lock = threading.Lock()
@@ -389,6 +400,15 @@ class TrajectoryExecutor:
             return res
         finally:
             self._busy.release()
+
+
+def _default_limits_file() -> str:
+    try:
+        import os
+        from ament_index_python.packages import get_package_share_directory
+        return os.path.join(get_package_share_directory("ar3_description"), "config", "ar3.yaml")
+    except Exception:
+        return ""
 
 
 def _plan_eval(plan: Plan, start_deg, t: float) -> List[float]:

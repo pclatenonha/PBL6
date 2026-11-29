@@ -94,3 +94,15 @@ def test_seg_line_format_is_short():
         assert line.startswith("SEG ")
         assert len(line.split()) == 13
         assert len(line) + 1 <= 96, line  # one line well under 2x the 64 B Mega buffer
+
+
+def test_load_specs_from_ar3_yaml(tmp_path):
+    from pbl6_driver.trajectory import load_specs_from_yaml
+    f = tmp_path / "ar3.yaml"
+    f.write_text("j2_vmax_dps: 30.0\nj2_amax_dps2: 60.0\nj3_fw_min_deg: -5\n"
+                 "j3_fw_offset_deg: -90.0\nj6_fw_sign: -1\n")
+    s = load_specs_from_yaml(str(f))
+    assert (s["joint_2"].vmax, s["joint_2"].amax, s["joint_3"].qmin) == (30, 60, -5)
+    assert (s["joint_3"].offset_deg, s["joint_6"].sign) == (-90, -1)
+    s = load_specs_from_yaml(str(f), with_mapping=False)
+    assert (s["joint_3"].offset_deg, s["joint_6"].sign) == (0, 1)

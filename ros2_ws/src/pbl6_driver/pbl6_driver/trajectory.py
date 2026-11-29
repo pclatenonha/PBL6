@@ -56,48 +56,40 @@ class JointSpec:
 
 
 # Defaults from spec section 4 (Mega CFG table) and 3.5 (J2). All "[cần kiểm chứng]".
-# J2 vmax/amax are not in the spec: GUESS 20 deg/s, 40 deg/s^2 (conservative).
+# J2 vmax/amax are not in the spec: GUESS 30 deg/s, 60 deg/s^2 (same as ar3.yaml).
 DEFAULT_SPECS: Dict[str, JointSpec] = {
     "joint_1": JointSpec(qmin=-165, qmax=165, vmax=40, amax=80),
-    "joint_2": JointSpec(qmin=-100, qmax=100, vmax=20, amax=40),
+    "joint_2": JointSpec(qmin=-100, qmax=100, vmax=30, amax=60),
     "joint_3": JointSpec(offset_deg=-90.0, qmin=-5, qmax=140, vmax=25, amax=50),
     "joint_5": JointSpec(qmin=-100, qmax=100, vmax=40, amax=80),
     "joint_6": JointSpec(qmin=-150, qmax=150, vmax=60, amax=120),
 }
 
 
-def load_specs_from_yaml(path: str) -> Dict[str, JointSpec]:
-    """Read ar3_description/config/ar3.yaml.
+def load_specs_from_yaml(path: str, with_mapping: bool = True) -> Dict[str, JointSpec]:
+    """Read firmware limits from ar3_description/config/ar3.yaml.
 
-    Accepted layout (keys we do not know are ignored, missing keys keep defaults):
-        joints:
-          joint_1: {sign: 1, offset_deg: 0, qmin_deg: -165, qmax_deg: 165,
-                    vmax_deg_s: 40, amax_deg_s2: 80}
-    Alternative key names min_deg/max_deg, vmax/amax, lower/upper are accepted too.
+    Flat keys, firmware frame, degrees (N in 1, 2, 3, 5, 6):
+        jN_fw_min_deg, jN_fw_max_deg, jN_vmax_dps, jN_amax_dps2, jN_fw_sign, jN_fw_offset_deg
+    Missing keys keep DEFAULT_SPECS. with_mapping=False keeps sign 1 / offset 0
+    (use that when the caller already converts with pbl6_driver.joint_map.JointMap).
     """
     import yaml  # local import: only needed when a file is used
 
     with open(path, "r", encoding="utf-8") as f:
         data = yaml.safe_load(f) or {}
-    joints = data.get("joints", data)
     specs = {name: JointSpec(**vars(spec)) for name, spec in DEFAULT_SPECS.items()}
-    aliases = {
-        "sign": ("sign", "dir"),
-        "offset_deg": ("offset_deg", "offset"),
-        "qmin": ("qmin_deg", "min_deg", "qmin", "lower_deg", "fw_min_deg"),
-        "qmax": ("qmax_deg", "max_deg", "qmax", "upper_deg", "fw_max_deg"),
-        "vmax": ("vmax_deg_s", "vmax", "vmax_deg"),
-        "amax": ("amax_deg_s2", "amax", "amax_deg"),
-    }
+    keys = {"qmin": "fw_min_deg", "qmax": "fw_max_deg", "vmax": "vmax_dps", "amax": "amax_dps2"}
+    if with_mapping:
+        keys.update(sign="fw_sign", offset_deg="fw_offset_deg")
     for name in FW_JOINTS:
-        entry = joints.get(name)
-        if not isinstance(entry, dict):
-            continue
-        for attr, keys in aliases.items():
-            for k in keys:
-                if k in entry and entry[k] is not None:
-                    setattr(specs[name], attr, float(entry[k]))
-                    break
+        n = name.split("_")[1]
+        for attr, suffix in keys.items():
+            v = data.get(f"j{n}_{suffix}")
+            if v is not None:
+                setattr(specs[name], attr, float(v))
+        if not with_mapping:
+            specs[name].sign, specs[name].offset_deg = 1.0, 0.0
     return specs
 
 

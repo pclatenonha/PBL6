@@ -24,6 +24,8 @@ setup(
         'console_scripts': [
             'driver_node = pbl6_driver.driver_node:main',
             'sim_robot = pbl6_driver.sim_robot:main',
+            'control_node = pbl6_driver.control_node:main',
+            'fake_arm_node = pbl6_driver.fake_arm_node:main',
         ],
     },
 )
