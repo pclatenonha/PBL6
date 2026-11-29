@@ -40,9 +40,9 @@ def generate_launch_description():
         PathJoinSubstitution([FindPackageShare(PKG), "config", "joint_limits.yaml"]))
     planning = {
         "default_planning_pipeline": "ompl",
-        "planning_pipelines": ["ompl", "pilz"],
+        "planning_pipelines": ["ompl"],
+        # Humble format: planning_plugin + request_adapters string (AR4 humble branch)
         "ompl": load_yaml(PKG, "config/ompl_planning.yaml"),
-        "pilz": load_yaml(PKG, "config/pilz_planning.yaml"),
     }
     controllers = ParameterFile(
         PathJoinSubstitution([FindPackageShare(PKG), "config", "moveit_controllers.yaml"]))

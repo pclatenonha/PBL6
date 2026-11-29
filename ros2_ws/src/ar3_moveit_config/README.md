@@ -1,8 +1,16 @@
 # ar3_moveit_config
 
-MoveIt 2 (Jazzy) cho AR3 5 khớp (J4 cố định). Nhóm `arm`: chuỗi `base_link` → `ee_link`,
+MoveIt 2 (ROS 2 Humble, Ubuntu 22.04) cho AR3 5 khớp (J4 cố định). Nhóm `arm`: chuỗi `base_link` → `ee_link`,
 khớp `joint_1, joint_2, joint_3, joint_5, joint_6`. IK: KDL, chỉ vị trí (`position_only_ik`),
 vì 5 bậc tự do không đạt tư thế 6D tùy ý.
+
+Cài phụ thuộc (Humble):
+
+```bash
+sudo apt install ros-humble-moveit ros-humble-control-msgs ros-humble-xacro \
+  ros-humble-robot-state-publisher python3-serial
+cd ros2_ws && colcon build --symlink-install && source install/setup.bash
+```
 
 | Lệnh | Việc |
 |---|---|
