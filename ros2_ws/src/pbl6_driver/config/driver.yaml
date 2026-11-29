@@ -1,0 +1,18 @@
+# pbl6_driver parameters. Use /dev/serial/by-id/... paths on the real robot so
+# the two USB ports never swap (both STM32 CDC and Mega show up as ttyACM*).
+pbl6_driver:
+  ros__parameters:
+    enable_stm32: true
+    stm32_port: /dev/ttyACM0
+    stm32_ping_period: 0.2      # s; GUI pings at 5 Hz. GUESS: firmware may not need it
+    enable_mega: true
+    mega_port: /dev/ttyACM1
+    mega_baud: 250000
+    mega_boot_delay: 2.0        # s, Mega bootloader after port open
+    mega_ping_period: 0.2
+    publish_rate: 100.0         # Hz /joint_states
+    stale_timeout: 0.5          # s
+    joint_map_file: ""          # "" = ar3_description/config/ar3.yaml if installed
+    frame_id: ""
+    forward_oq: false           # true = send OQ (Mega angles) to STM32 at 10 Hz, like the GUI
+    forward_oq_rate: 10.0
