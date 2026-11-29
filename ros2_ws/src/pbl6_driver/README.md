@@ -21,7 +21,7 @@ compensation sees the real J3).
 
 ```bash
 # build (Ubuntu 24.04 + Jazzy)
-cd ~/ros2_ws/src && git clone <this repo> && cd ~/ros2_ws
+git clone <this repo> PBL6 && cd PBL6/ros2_ws
 sudo apt install python3-serial
 colcon build --packages-select pbl6_interfaces pbl6_driver && source install/setup.bash
 
@@ -42,7 +42,7 @@ installed, or from `joint_map_file:=...`. Without it, firmware angles are publis
 
 ```bash
 pip install pyserial pytest pyyaml
-cd pbl6_driver && python3 -m pytest -q test
+cd ros2_ws/src/pbl6_driver && python3 -m pytest -q test
 ```
 
 `test_serial_pty.py` runs the pty fake robot and checks J ≈ 100 Hz, M ≈ 50 Hz, events,
