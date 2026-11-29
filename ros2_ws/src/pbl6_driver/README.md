@@ -20,7 +20,7 @@ compensation sees the real J3).
 ## Run
 
 ```bash
-# build (Ubuntu 24.04 + Jazzy)
+# build (Ubuntu 22.04 + ROS2 Humble, Python 3.10)
 git clone <this repo> PBL6 && cd PBL6/ros2_ws
 sudo apt install python3-serial
 colcon build --packages-select pbl6_interfaces pbl6_driver && source install/setup.bash

@@ -22,7 +22,11 @@ import time
 from typing import Optional
 
 import rclpy
-from rclpy.executors import ExternalShutdownException
+try:  # present in Humble and later
+    from rclpy.executors import ExternalShutdownException
+except ImportError:  # pragma: no cover
+    class ExternalShutdownException(Exception):
+        pass
 from rclpy.node import Node
 from rclpy.qos import QoSProfile, ReliabilityPolicy, HistoryPolicy
 from sensor_msgs.msg import JointState
