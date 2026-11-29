@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://wiki.ros.org/xacro" name="ar3">
+  <xacro:arg name="tf_prefix" default=""/>
+  <xacro:arg name="robot_parameters_file" default="$(find ar3_description)/config/ar3.yaml"/>
+
+  <xacro:include filename="$(find ar3_description)/urdf/ar3_macro.xacro"/>
+
+  <link name="world"/>
+  <xacro:ar3_robot
+    tf_prefix="$(arg tf_prefix)"
+    parent="world"
+    robot_parameters_file="$(arg robot_parameters_file)"
+  >
+    <origin xyz="0 0 0" rpy="0 0 0"/>
+  </xacro:ar3_robot>
+</robot>
