@@ -1,0 +1,41 @@
+# Velocity / acceleration limits MoveIt uses for time parametrisation, in rad/s, rad/s^2.
+# = 80 % of the firmware limits (spec section 4 CFG table, J2 = GUESS 20 deg/s, 40 deg/s^2),
+# so the SEG planner in pbl6_driver rarely has to slow a trajectory down.
+# All firmware values are "[cần kiểm chứng]". Keep in sync with ar3_description/config/ar3.yaml.
+# Position limits come from the URDF.
+/**/move_group:
+  ros__parameters:
+    robot_description_planning:
+      default_velocity_scaling_factor: 0.5
+      default_acceleration_scaling_factor: 0.5
+      joint_limits:
+        joint_1:   # fw 40 deg/s, 80 deg/s^2
+          has_velocity_limits: true
+          max_velocity: 0.5585
+          has_acceleration_limits: true
+          max_acceleration: 1.117
+        joint_2:   # GUESS fw 20 deg/s, 40 deg/s^2 (FOC joint, not in spec)
+          has_velocity_limits: true
+          max_velocity: 0.2793
+          has_acceleration_limits: true
+          max_acceleration: 0.5585
+        joint_3:   # fw 25 deg/s, 50 deg/s^2
+          has_velocity_limits: true
+          max_velocity: 0.3491
+          has_acceleration_limits: true
+          max_acceleration: 0.6981
+        joint_5:   # fw 40 deg/s, 80 deg/s^2
+          has_velocity_limits: true
+          max_velocity: 0.5585
+          has_acceleration_limits: true
+          max_acceleration: 1.117
+        joint_6:   # fw 60 deg/s, 120 deg/s^2
+          has_velocity_limits: true
+          max_velocity: 0.8378
+          has_acceleration_limits: true
+          max_acceleration: 1.6755
+      cartesian_limits:
+        max_trans_vel: 0.05
+        max_trans_acc: 0.01
+        max_trans_dec: -0.01
+        max_rot_vel: 0.08727
