@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  AR3 5 khớp (J4 hỏng, khóa ở 0).
+
+  Dựa trên annin_ar4_description/urdf/ar_macro.xacro (ycheng517/ar4_ros_driver, MIT).
+  Động học và mesh lấy từ AR4 MK1, cùng kích thước với AR3:
+    d1 = 169,77 mm, a1 = 64,2 mm, a2 = 305 mm, d4 = 222,63 mm, d6 = 36,25 mm.
+  Thay đổi so với AR4:
+    - joint_4 là fixed (link_4 vẫn giữ để hiển thị cổ tay).
+    - Giới hạn khớp, vận tốc, mô-men lấy từ config/ar3.yaml (mục 3.5 và 4 của
+      PBL6_CORE_CONTEXT_ROS2.md), đổi từ góc firmware sang góc URDF.
+    - Không có gripper.
+  Khối lượng/quán tính là của AR4 MK1 [cần kiểm chứng với AR3 thật].
+-->
+<robot xmlns:xacro="http://wiki.ros.org/xacro">
+
+  <!-- Giới hạn khớp tính từ góc firmware: q_urdf = sign * q_fw + offset (độ). -->
+  <xacro:macro name="ar3_fw_limit" params="p j effort">
+    <xacro:property name="s" value="${p[j + '_fw_sign']}"/>
+    <xacro:property name="o" value="${p[j + '_fw_offset_deg']}"/>
+    <xacro:property name="a" value="${s * p[j + '_fw_min_deg'] + o}"/>
+    <xacro:property name="b" value="${s * p[j + '_fw_max_deg'] + o}"/>
+    <limit
+      lower="${radians(min(a, b))}"
+      upper="${radians(max(a, b))}"
+      effort="${effort}"
+      velocity="${radians(p[j + '_vmax_dps'])}"
+    />
+  </xacro:macro>
+
+  <xacro:macro name="ar3_link" params="tf_prefix name mesh_dir *inertial">
+    <link name="${tf_prefix}${name}">
+      <xacro:insert_block name="inertial"/>
+      <visual>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <geometry>
+          <mesh filename="file://$(find ar3_description)/meshes/${mesh_dir}/${name}.STL"/>
+        </geometry>
+        <material name="ar3_yellow">
+          <color rgba="1 0.8 0 1"/>
+        </material>
+      </visual>
+      <collision>
+        <origin rpy="0 0 0" xyz="0 0 0"/>
+        <geometry>
+          <mesh filename="file://$(find ar3_description)/meshes/${mesh_dir}/${name}.STL"/>
+        </geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="ar3_robot" params="tf_prefix parent *origin robot_parameters_file">
+
+    <xacro:property name="p" value="${xacro.load_yaml(robot_parameters_file)}"/>
+    <xacro:property name="m" value="${p['mesh_dir']}"/>
+
+    <joint name="${tf_prefix}base_joint" type="fixed">
+      <xacro:insert_block name="origin"/>
+      <parent link="${parent}"/>
+      <child link="${tf_prefix}base_link"/>
+    </joint>
+
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="base_link" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="-4.6941E-06 0.054174 0.038824"/>
+        <mass value="0.7102"/>
+        <inertia ixx="0.0039943" ixy="3.697E-07" ixz="-5.7364E-08" iyy="0.0014946" iyz="-0.00036051" izz="0.0042554"/>
+      </inertial>
+    </xacro:ar3_link>
+
+    <!-- J1: Mega -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_1" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.022706 0.04294 -0.12205"/>
+        <mass value="0.88065"/>
+        <inertia ixx="0.0034" ixy="0.00042296" ixz="-0.00089231" iyy="0.0041778" iyz="0.0010848" izz="0.0027077"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_1" type="revolute">
+      <origin rpy="${pi} 0 0" xyz="0 0 0"/>
+      <parent link="${tf_prefix}base_link"/>
+      <child link="${tf_prefix}link_1"/>
+      <axis xyz="0 0 1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j1" effort="1000"/>
+    </joint>
+
+    <!-- J2: STM32 FOC, khớp đo mô-men -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_2" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.064818 -0.11189 -0.038671"/>
+        <mass value="0.57738"/>
+        <inertia ixx="0.0047312" ixy="0.0022624" ixz="0.00032144" iyy="0.0020836" iyz="-0.00056569" izz="0.0056129"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_2" type="revolute">
+      <origin rpy="1.5708 0 -1.5708" xyz="0 0.0642 -0.16977"/>
+      <parent link="${tf_prefix}link_1"/>
+      <child link="${tf_prefix}link_2"/>
+      <axis xyz="0 0 -1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j2" effort="${p['j2_effort_nm']}"/>
+    </joint>
+
+    <!-- J3: Mega -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_3" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.00029765 -0.023661 -0.0019125"/>
+        <mass value="0.1787"/>
+        <inertia ixx="0.0001685" ixy="-2.7713E-05" ixz="5.6885E-06" iyy="0.00012865" iyz="2.9256E-05" izz="0.00020744"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_3" type="revolute">
+      <origin rpy="0 0 3.1416" xyz="0 -0.305 0.007"/>
+      <parent link="${tf_prefix}link_2"/>
+      <child link="${tf_prefix}link_3"/>
+      <axis xyz="0 0 -1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j3" effort="1000"/>
+    </joint>
+
+    <!-- J4: HỎNG, khóa cứng tại 0°. Giữ nguyên origin của AR4 nên tư thế cổ tay
+         giống AR4 khi joint_4 = 0. -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_4" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="-0.0016798 -0.00057319 -0.074404"/>
+        <mass value="0.34936"/>
+        <inertia ixx="0.0030532" ixy="-1.8615E-05" ixz="-7.0047E-05" iyy="0.0031033" iyz="-2.3301E-05" izz="0.00022264"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_4" type="fixed">
+      <origin rpy="1.5708 0 -1.5708" xyz="0 0 0.0"/>
+      <parent link="${tf_prefix}link_3"/>
+      <child link="${tf_prefix}link_4"/>
+    </joint>
+
+    <!-- J5: Mega -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_5" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="0.0015066 -1.3102E-05 -0.012585"/>
+        <mass value="0.11562"/>
+        <inertia ixx="5.5035E-05" ixy="-1.019E-08" ixz="-2.6243E-06" iyy="8.2921E-05" iyz="1.4437E-08" izz="5.2518E-05"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_5" type="revolute">
+      <origin rpy="${pi} 0 -1.5708" xyz="0 0 -0.22263"/>
+      <parent link="${tf_prefix}link_4"/>
+      <child link="${tf_prefix}link_5"/>
+      <axis xyz="1 0 0"/>
+      <xacro:ar3_fw_limit p="${p}" j="j5" effort="1000"/>
+    </joint>
+
+    <!-- J6: Mega -->
+    <xacro:ar3_link tf_prefix="${tf_prefix}" name="link_6" mesh_dir="${m}">
+      <inertial>
+        <origin rpy="0 0 0" xyz="2.9287E-10 -1.6472E-09 0.0091432"/>
+        <mass value="0.013863"/>
+        <inertia ixx="1.3596E-06" ixy="3.0585E-13" ixz="5.7102E-14" iyy="1.7157E-06" iyz="6.3369E-09" izz="2.4332E-06"/>
+      </inertial>
+    </xacro:ar3_link>
+    <joint name="${tf_prefix}joint_6" type="revolute">
+      <origin rpy="0 0 3.1416" xyz="0 0 ${p['l6_length']}"/>
+      <parent link="${tf_prefix}link_5"/>
+      <child link="${tf_prefix}link_6"/>
+      <axis xyz="0 0 1"/>
+      <xacro:ar3_fw_limit p="${p}" j="j6" effort="1000"/>
+    </joint>
+
+    <!-- Tâm mặt bích gắn dụng cụ trên link_6 (tip cho MoveIt). -->
+    <link name="${tf_prefix}ee_link"/>
+    <joint name="${tf_prefix}ee_joint" type="fixed">
+      <parent link="${tf_prefix}link_6"/>
+      <child link="${tf_prefix}ee_link"/>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+    </joint>
+
+  </xacro:macro>
+</robot>
