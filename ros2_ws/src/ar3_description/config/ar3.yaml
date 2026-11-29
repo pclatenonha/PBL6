@@ -1,0 +1,70 @@
+# Thông số robot AR3 (5 khớp, J4 hỏng nên bị khóa).
+#
+# Nguồn: PBL6_CORE_CONTEXT_ROS2.md, mục 3.5 (J2, STM32) và mục 4 (J1/J3/J5/J6, Mega).
+# Đơn vị trong file này là ĐỘ, độ/s, độ/s², N·m. Xacro tự đổi sang radian.
+#
+# Quy ước góc:
+#   URDF dùng gốc 0 hình học của mô hình AR4 MK1 (tay dựng đứng, cẳng tay nằm ngang).
+#   Firmware dùng góc riêng (gán bằng HPOS / HOMESET). Quan hệ giữa hai bên:
+#
+#       q_urdf_deg = jN_fw_sign * q_fw_deg + jN_fw_offset_deg
+#
+#   Giới hạn khớp trong URDF được tính từ giới hạn firmware qua công thức này.
+#   Driver (pbl6_driver) phải đọc cùng các giá trị sign/offset từ file này để
+#   publish /joint_states đúng, và đổi ngược khi gửi SEG xuống firmware.
+#
+# [cần kiểm chứng] = giá trị đoán hoặc chưa đo trên robot.
+
+# Thư mục mesh (mesh AR4 MK1, cùng kích thước động học với AR3).
+mesh_dir: ar4
+
+# Khoảng cách trục J5 tới mặt bích J6 (AR4 MK1 / AR3: 36,25 mm).
+l6_length: 0.03625
+
+# ---------------- J1 (Mega, DM542T, mục 4) ----------------
+j1_fw_min_deg: -165.0
+j1_fw_max_deg: 165.0
+j1_vmax_dps: 40.0        # VMAX [cần kiểm chứng]
+j1_amax_dps2: 80.0       # AMAX [cần kiểm chứng]
+j1_fw_sign: 1            # [cần kiểm chứng] chiều dương firmware so với URDF
+j1_fw_offset_deg: 0.0    # [cần kiểm chứng]
+
+# ---------------- J2 (STM32 FOC, mục 3.5) ----------------
+j2_fw_min_deg: -100.0    # QMIN
+j2_fw_max_deg: 100.0     # QMAX
+j2_vmax_dps: 30.0        # [cần kiểm chứng] tài liệu không ghi VMAX cho J2, giá trị đoán
+j2_amax_dps2: 60.0       # [cần kiểm chứng] giá trị đoán
+j2_effort_nm: 35.6       # 2,8 A x 0,318 x 50 x 0,8 (mục 3.5) [cần kiểm chứng Km, eta]
+j2_fw_sign: 1            # [cần kiểm chứng]
+j2_fw_offset_deg: 0.0    # [cần kiểm chứng] phụ thuộc góc gán khi HOMESET
+
+# ---------------- J3 (Mega, mục 4) ----------------
+j3_fw_min_deg: -5.0
+j3_fw_max_deg: 140.0
+j3_vmax_dps: 25.0        # [cần kiểm chứng]
+j3_amax_dps2: 50.0       # [cần kiểm chứng]
+j3_fw_sign: 1            # [cần kiểm chứng]
+# [cần kiểm chứng] Đoán từ phần mềm gốc AR3 (J3 khoảng 1..144°) so với AR4 (-89..52°):
+# lệch khoảng 90°. Dải firmware -5..140° thành -95..50° trong URDF.
+j3_fw_offset_deg: -90.0
+
+# ---------------- J4: HỎNG, khóa cứng tại 0 (joint fixed) ----------------
+
+# ---------------- J5 (Mega, mục 4) ----------------
+j5_fw_min_deg: -100.0
+j5_fw_max_deg: 100.0
+j5_vmax_dps: 40.0        # [cần kiểm chứng]
+j5_amax_dps2: 80.0       # [cần kiểm chứng]
+j5_fw_sign: 1            # [cần kiểm chứng]
+j5_fw_offset_deg: 0.0    # [cần kiểm chứng]
+
+# ---------------- J6 (Mega, mục 4) ----------------
+j6_fw_min_deg: -150.0
+j6_fw_max_deg: 150.0
+j6_vmax_dps: 60.0        # [cần kiểm chứng]
+j6_amax_dps2: 120.0      # [cần kiểm chứng]
+j6_fw_sign: 1            # [cần kiểm chứng]
+j6_fw_offset_deg: 0.0    # [cần kiểm chứng]
+
+# Mô-men tối đa các khớp Mega chưa có trong tài liệu: URDF để effort = 1000
+# (giống nhánh humble của ar4_ros_driver, nghĩa là không giới hạn). Chỉ J2 có giá trị.
